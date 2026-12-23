@@ -1,7 +1,34 @@
 #include "check.h"
 #include "soh/soh/Enhancements/randomizer/map_tracker_viewport.h"
 
+static void CheckCursor(ImVec2 origin) {
+    ImGuiViewport viewport;
+    viewport.Pos = origin;
+    viewport.Size = { 1920, 1080 };
+    ImVec2 cursor(-1, -1);
+    bool needsCenter = true;
+    MapTracker::CenterCursorIfNeeded(cursor, needsCenter, viewport);
+    CHECK(!needsCenter && cursor.x == origin.x + 960 && cursor.y == origin.y + 540);
+
+    // Repeated controller input must accumulate across frames on every monitor.
+    for (int frame = 0; frame < 5; ++frame) {
+        MapTracker::CenterCursorIfNeeded(cursor, needsCenter, viewport);
+        cursor.x += 10;
+        cursor.y -= 4;
+    }
+    std::cout << "Origin " << origin.x << ", " << origin.y << " displacement "
+              << cursor.x - origin.x - 960 << ", " << cursor.y - origin.y - 540 << '\n';
+    CHECK(cursor.x == origin.x + 1010 && cursor.y == origin.y + 520);
+    needsCenter = true;
+    MapTracker::CenterCursorIfNeeded(cursor, needsCenter, viewport);
+    CHECK(!needsCenter && cursor.x == origin.x + 960 && cursor.y == origin.y + 540);
+}
+
 int main() {
+    CheckCursor({ 0, 0 });
+    CheckCursor({ 0, -1080 });
+    CheckCursor({ -1920, 0 });
+    CheckCursor({ -1920, -1080 });
     MapTracker::MapInteractionViewport proxy;
     ImGuiViewport source;
     source.ID = 17;

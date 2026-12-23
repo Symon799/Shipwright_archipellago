@@ -3,6 +3,14 @@
 #include <imgui.h>
 
 namespace MapTracker {
+inline void CenterCursorIfNeeded(ImVec2& position, bool& needsCenter, const ImGuiViewport& viewport) {
+    // Desktop coordinates can be negative on monitors above or left of the primary display.
+    if (needsCenter) {
+        position = viewport.GetCenter();
+        needsCenter = false;
+    }
+}
+
 // A bounds-only proxy. It must never acquire the real viewport's backend ownership.
 class MapInteractionViewport {
   public:

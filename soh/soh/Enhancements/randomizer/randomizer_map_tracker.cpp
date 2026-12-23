@@ -3,6 +3,7 @@
 #include "map_tracker_internal.h"
 #include "map_tracker_gameplay.h"
 #include "map_tracker_pause.h"
+#include "map_tracker_viewport.h"
 #include "randomizer_check_tracker.h"
 #include "check_tracker_visibility_debug.h"
 #include "soh/SohGui/SohGui.hpp"
@@ -639,10 +640,8 @@ void MapTrackerScreenWindow::DrawElement() {
         screenCursorUsesController = false;
         screenCursorPosition = ImGui::GetIO().MousePos;
     }
-    if (!nativePreview && (screenCursorNeedsCenter || screenCursorPosition.x < 0.0f || screenCursorPosition.y < 0.0f)) {
-        screenCursorPosition =
-            ImVec2(viewport->Pos.x + viewport->Size.x * 0.5f, viewport->Pos.y + viewport->Size.y * 0.5f);
-        screenCursorNeedsCenter = false;
+    if (!nativePreview) {
+        CenterCursorIfNeeded(screenCursorPosition, screenCursorNeedsCenter, *viewport);
     }
     const bool cursorIsMoving = screenCursorDeltaX != 0.0f || screenCursorDeltaY != 0.0f;
     screenInput.cursorAcceleration =
